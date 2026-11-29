@@ -318,7 +318,17 @@ export async function getStudentDashboardSessions(studentId: string): Promise<{
       .eq('is_completed', false)
       .gt('meeting_date', now)
       .order('meeting_date', { ascending: true })
-      .limit(5),
+      .limit(5) as unknown as Promise<{
+      data: Array<{
+        id: number;
+        title: string;
+        meeting_date: string;
+        is_completed: boolean;
+        session_count: number;
+        session_number: number;
+      }> | null;
+      error: { message: string } | null;
+    }>,
     db
       .from('meetings')
       .select('id, meeting_students!inner(student_id)', { count: 'exact', head: true })
