@@ -290,7 +290,13 @@ function QuizForm({
           Pembahasan Soal
         </p>
         {result.breakdown.map((b, i) => (
-          <BreakdownCard key={i} item={b} index={i} topicTitle={topicTitle} />
+          <BreakdownCard
+            key={i}
+            item={b}
+            index={i}
+            topicTitle={topicTitle}
+            optionOrder={optionOrders[b.questionIndex] ?? [0, 1, 2, 3]}
+          />
         ))}
       </div>
     );
