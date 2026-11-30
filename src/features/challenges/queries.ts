@@ -192,9 +192,10 @@ export async function getAllSubmissions(teacherId?: string): Promise<SubmissionW
   let assignedStudentIds: Set<string> | null = null;
   if (teacherId) {
     const { data: assignments, error: assignmentError } = await (db
-      .from('teacher_students')
+      .from('tutor_student_assignments')
       .select('student_id')
-      .eq('teacher_id', teacherId) as unknown as Promise<{
+      .eq('tutor_id', teacherId)
+      .eq('status', 'active') as unknown as Promise<{
         data: Array<{ student_id: string }> | null;
         error: { message: string } | null;
       }>);
