@@ -475,7 +475,7 @@ export function StudentDetailModal({ student: s, allModules, allTeachers, onClos
   const [savingMpin, startMpinSave] = useTransition();
 
   function handleSaveMpin() {
-    if (!/^\\d{6}$/.test(mpinDraft)) {
+    if (!/^\d{6}$/.test(mpinDraft)) {
       toast.error('MPIN harus tepat enam digit angka.');
       return;
     }
@@ -565,7 +565,7 @@ export function StudentDetailModal({ student: s, allModules, allTeachers, onClos
                   maxLength={6}
                   pattern="[0-9]{6}"
                   value={mpinDraft}
-                  onChange={(event) => setMpinDraft(event.target.value.replace(/\\D/g, '').slice(0, 6))}
+                  onChange={(event) => setMpinDraft(event.target.value.replace(/\D/g, '').slice(0, 6))}
                   placeholder="MPIN baru (6 digit)"
                   aria-label="MPIN baru"
                   className="w-36 rounded-lg border border-[var(--border)] bg-[var(--surface)]
@@ -575,7 +575,7 @@ export function StudentDetailModal({ student: s, allModules, allTeachers, onClos
                 <button
                   type="button"
                   onClick={handleSaveMpin}
-                  disabled={savingMpin || !/^\\d{6}$/.test(mpinDraft)}
+                  disabled={savingMpin || !/^\d{6}$/.test(mpinDraft)}
                   className="px-3 py-2 rounded-lg text-xs font-bold bg-indigo-600 text-white
                     hover:bg-indigo-700 disabled:opacity-50 transition-colors"
                 >
