@@ -11,6 +11,7 @@ import {
   pauseStudentModule,
   enrollTeacherToStudent,
   unenrollTeacherFromStudent,
+  updateStudentMpin,
   type SetModuleResult,
 } from '@/features/users/actions';
 import type { StudentRecord, AssignedModule, TeacherRecord } from '@/features/users/queries';
@@ -467,6 +468,29 @@ const TABS: { id: Tab; label: string; icon: string }[] = [
 
 export function StudentDetailModal({ student: s, allModules, allTeachers, onClose }: Props) {
   const [tab, setTab] = useState<Tab>('path');
+  const router = useRouter();
+  const [editingMpin, setEditingMpin] = useState(false);
+  const [mpinDraft, setMpinDraft] = useState('');
+  const [lastSavedMpin, setLastSavedMpin] = useState<string | null>(null);
+  const [savingMpin, startMpinSave] = useTransition();
+
+  function handleSaveMpin() {
+    if (!/^\\d{6}$/.test(mpinDraft)) {
+      toast.error('MPIN harus tepat enam digit angka.');
+      return;
+    }
+    startMpinSave(async () => {
+      const result = await updateStudentMpin(s.id, mpinDraft);
+      if (!result.success) {
+        toast.error(result.error);
+        return;
+      }
+      setLastSavedMpin(mpinDraft);
+      setEditingMpin(false);
+      toast.success(result.message);
+      router.refresh();
+    });
+  }
 
   return (
     /* Backdrop */
@@ -510,15 +534,55 @@ export function StudentDetailModal({ student: s, allModules, allTeachers, onClos
               {s.email_or_phone}
               {s.grade ? ` · ${s.grade}` : ''}
             </p>
-            {/* MPIN visible */}
-            <div className="mt-1.5 inline-flex items-center gap-1.5
-              bg-[var(--surface-raised)] border border-[var(--border)] px-2.5 py-1 rounded-lg">
-              <span className="text-[10px] text-slate-500 dark:text-slate-400">🔑 MPIN</span>
-              <span className="text-xs font-mono font-bold tracking-widest
-                text-slate-700 dark:text-slate-200">
-                {s.mpin}
-              </span>
+            {{/* MPIN management */}
+            <div className="mt-1.5 flex flex-wrap items-center gap-2">
+              <div className="inline-flex items-center gap-1.5
+                bg-[var(--surface-raised)] border border-[var(--border)] px-2.5 py-1 rounded-lg">
+                <span className="text-[10px] text-slate-500 dark:text-slate-400">🔑 MPIN</span>
+                <span className="text-xs font-mono font-bold tracking-widest text-slate-700 dark:text-slate-200">
+                  {lastSavedMpin ?? 'Tersimpan'}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setMpinDraft('');
+                  setEditingMpin((value) => !value);
+                }}
+                className="px-2.5 py-1 rounded-lg text-[10px] font-bold
+                  bg-indigo-600/10 text-indigo-700 hover:bg-indigo-600/20
+                  dark:text-indigo-300 dark:hover:bg-indigo-500/20 transition-colors"
+              >
+                {editingMpin ? 'Batal' : '✏️ Edit MPIN'}
+              </button>
             </div>
+            {editingMpin && (
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <input
+                  type="password"
+                  inputMode="numeric"
+                  autoComplete="new-password"
+                  maxLength={6}
+                  pattern="[0-9]{6}"
+                  value={mpinDraft}
+                  onChange={(event) => setMpinDraft(event.target.value.replace(/\\D/g, '').slice(0, 6))}
+                  placeholder="MPIN baru (6 digit)"
+                  aria-label="MPIN baru"
+                  className="w-36 rounded-lg border border-[var(--border)] bg-[var(--surface)]
+                    px-3 py-2 text-xs font-mono tracking-widest text-slate-900 dark:text-white
+                    focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+                <button
+                  type="button"
+                  onClick={handleSaveMpin}
+                  disabled={savingMpin || !/^\\d{6}$/.test(mpinDraft)}
+                  className="px-3 py-2 rounded-lg text-xs font-bold bg-indigo-600 text-white
+                    hover:bg-indigo-700 disabled:opacity-50 transition-colors"
+                >
+                  {savingMpin ? 'Menyimpan…' : 'Simpan'}
+                </button>
+              </div>
+            )}
           </div>
 
           {/* Close */}
