@@ -34,22 +34,15 @@ function formatDate(iso: string | null) {
 
 // ── MPIN Chip dengan toggle reveal ───────────────────────────────────────────────────────
 
-function MpinChip({ mpin }: { mpin: string }) {
-  const [revealed, setRevealed] = useState(false);
+function MpinChip() {
   return (
-    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono font-bold
-      bg-[var(--surface-raised)] text-slate-800 dark:text-slate-100
-      border border-[var(--border)]">
+    <span
+      title="MPIN disimpan sebagai hash terenkripsi. Buka detail siswa untuk mengubahnya."
+      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono font-bold
+        bg-[var(--surface-raised)] text-slate-800 dark:text-slate-100 border border-[var(--border)]"
+    >
       <span className="text-[10px] text-slate-500 dark:text-slate-400">🔑</span>
-      <span className="tracking-widest">{revealed ? mpin : '••••'}</span>
-      <button
-        type="button"
-        onClick={() => setRevealed((v) => !v)}
-        title={revealed ? 'Sembunyikan PIN' : 'Tampilkan PIN'}
-        className="ml-0.5 text-[10px] text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors focus:outline-none focus:ring-1 focus:ring-slate-400 rounded"
-      >
-        {revealed ? '🙈' : '👁'}
-      </button>
+      <span className="tracking-widest">••••••</span>
     </span>
   );
 }
@@ -182,7 +175,7 @@ function StudentCard({
             📌 {s.grade}
           </span>
         )}
-        <MpinChip mpin={s.mpin} />      </div>
+        <MpinChip />      </div>
 
       {/* Modules */}
       <div className="flex flex-col gap-1">
@@ -318,7 +311,7 @@ function StudentDesktopTable({
                 </td>
                 <td className="px-4 py-3 whitespace-nowrap">
                   {s.grade && <p className="text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1">{s.grade}</p>}
-                  <MpinChip mpin={s.mpin} />
+                  <MpinChip />
                 </td>
                 <td className="px-4 py-3"><ModuleBadges titles={s.module_titles} /></td>
                 <td className="px-4 py-3 whitespace-nowrap">
