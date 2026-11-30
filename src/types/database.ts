@@ -2302,7 +2302,7 @@ export type Database = {
         Returns: undefined
       }
       admin_set_student_mpin: {
-        Args: { p_mpin?: string; p_phone: string; p_student_id: string }
+        Args: { p_mpin?: string; p_phone: string | null; p_student_id: string }
         Returns: undefined
       }
       complete_student_topic_stage: {
