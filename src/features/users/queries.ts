@@ -267,8 +267,16 @@ export async function getAllTeachers(): Promise<TeacherRecord[]> {
     );
   }
 
-  const studentLookup = new Map<string, { full_name: string; email_or_phone: string; grade: string | null }>(
-    (students ?? []).map((s: { id: string; full_name: string; email_or_phone: string; grade: string | null }) => [
+  const studentLookup = new Map<
+    string,
+    { full_name: string | null; email_or_phone: string | null; grade: string | null }
+  >(
+    (students ?? []).map((s: {
+      id: string;
+      full_name: string | null;
+      email_or_phone: string | null;
+      grade: string | null;
+    }) => [
       s.id,
       { full_name: s.full_name, email_or_phone: s.email_or_phone, grade: s.grade },
     ])
