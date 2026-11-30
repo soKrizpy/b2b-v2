@@ -534,7 +534,7 @@ export function StudentDetailModal({ student: s, allModules, allTeachers, onClos
               {s.email_or_phone}
               {s.grade ? ` · ${s.grade}` : ''}
             </p>
-            {{/* MPIN management */}
+            {/* MPIN management */}
             <div className="mt-1.5 flex flex-wrap items-center gap-2">
               <div className="inline-flex items-center gap-1.5
                 bg-[var(--surface-raised)] border border-[var(--border)] px-2.5 py-1 rounded-lg">
