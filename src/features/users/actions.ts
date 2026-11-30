@@ -117,7 +117,8 @@ export async function createStudent(
     }
   }
 
-  // 3. Insert public.students
+  // 3. Insert public.students without writing MPIN directly.
+  // Production stores a bcrypt hash through the official admin RPC.
   const { error: studentErr } = await (db
     .from('students')
     .insert({
@@ -126,12 +127,27 @@ export async function createStudent(
       full_name,
       grade:          grade  ?? null,
       bio:            bio    ?? null,
-      mpin,
     } as never) as unknown as Promise<{ error: { message: string } | null }>);
 
   if (studentErr) {
+    await db.from('profiles').delete().eq('id', userId);
     await db.auth.admin.deleteUser(userId);
     return { success: false, error: `DB error: ${studentErr.message}` };
+  }
+
+  // 4. Set the MPIN using the production RPC so the database hashes it
+  // consistently with student-mpin-login / verify_student_mpin.
+  const { error: mpinErr } = await db.rpc('admin_set_student_mpin', {
+    p_student_id: userId,
+    p_phone: contact.trim(),
+    p_mpin: mpin,
+  });
+
+  if (mpinErr) {
+    await db.from('students').delete().eq('id', userId);
+    await db.from('profiles').delete().eq('id', userId);
+    await db.auth.admin.deleteUser(userId);
+    return { success: false, error: `Gagal menyimpan MPIN siswa: ${mpinErr.message}` };
   }
 
   revalidateAll();
