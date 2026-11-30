@@ -846,3 +846,63 @@ export async function issueManualStudentCertificate(
     message: `Sertifikat manual berhasil diterbitkan (${certificateNumber}).`,
   };
 }
+
+
+// ── updateStudentMpin ─────────────────────────────────────────────────────────
+// Updates only the bcrypt MPIN hash. Passing p_phone=null preserves WhatsApp.
+export type UpdateStudentMpinResult =
+  | { success: true; message: string }
+  | { success: false; error: string };
+
+export async function updateStudentMpin(
+  studentId: string,
+  newMpin: string,
+): Promise<UpdateStudentMpinResult> {
+  const auth = await requireAdmin();
+  if (!auth.ok) return { success: false, error: auth.message };
+
+  const id = studentId?.trim();
+  const mpin = newMpin?.trim();
+  if (!id || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) {
+    return { success: false, error: 'ID siswa tidak valid.' };
+  }
+  if (!/^\d{6}$/.test(mpin)) {
+    return { success: false, error: 'MPIN harus tepat enam digit angka.' };
+  }
+
+  const db = createSupabaseAdminClient();
+  const { data: student, error: studentError } = await db
+    .from('students')
+    .select('id')
+    .eq('id', id)
+    .maybeSingle();
+
+  if (studentError || !student) {
+    return { success: false, error: 'Data siswa tidak ditemukan.' };
+  }
+
+  const { data: profile, error: profileError } = await db
+    .from('profiles')
+    .select('id')
+    .eq('id', id)
+    .eq('role', 'student')
+    .maybeSingle();
+
+  if (profileError || !profile) {
+    return { success: false, error: 'Akun ini bukan akun siswa yang valid.' };
+  }
+
+  // The database RPC hashes the PIN with bcrypt; null phone means WhatsApp is untouched.
+  const { error: mpinError } = await db.rpc('admin_set_student_mpin', {
+    p_student_id: id,
+    p_phone: null,
+    p_mpin: mpin,
+  });
+
+  if (mpinError) {
+    return { success: false, error: `Gagal menyimpan MPIN: ${mpinError.message}` };
+  }
+
+  revalidateAll();
+  return { success: true, message: 'MPIN siswa berhasil diperbarui di Supabase.' };
+}
